@@ -1,41 +1,304 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Shepherds Bush Book Club | End of Year Awards</title>
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f4f1e9;color:#202b3c}
-header{background:#14243d;color:white;text-align:center;padding:45px 20px}header h1{margin:0 0 12px;font-size:clamp(28px,5vw,42px)}header p{margin:0;color:#e8d6a5}
-main{max-width:760px;margin:35px auto;padding:0 18px}.intro,.voting-card{background:white;border-radius:14px;padding:25px;margin-bottom:22px;box-shadow:0 5px 20px rgba(0,0,0,.06)}.intro{text-align:center}.intro h2{margin-top:0}
-.nominee{display:flex;align-items:center;gap:16px;padding:16px;border:1px solid #e4e0d6;border-radius:10px;margin:12px 0;cursor:pointer}.nominee:hover{border-color:#b18a3b}.nominee input{width:19px;height:19px;accent-color:#a57c2b}
-.number{background:#14243d;color:#fff;border-radius:50%;width:36px;height:36px;display:grid;place-items:center;flex-shrink:0;font-weight:bold}.nominee strong{font-size:17px}
-.vote-button{width:100%;padding:16px;margin-top:15px;background:#a57c2b;border:0;border-radius:9px;color:white;font-size:17px;font-weight:bold;cursor:pointer}.vote-button:hover{background:#87631e}
-.notice{background:#fff6df;border-left:4px solid #b18a3b;padding:13px;line-height:1.5;font-size:14px}footer{text-align:center;padding:25px;color:#657080;font-size:13px}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shepherds Bush Book Club | End of Year Awards</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: Arial, sans-serif;
+      background: #f5f2ec;
+      color: #29251f;
+    }
+    .container {
+      max-width: 700px;
+      margin: 35px auto;
+      padding: 30px;
+      background: white;
+      border-radius: 14px;
+      box-shadow: 0 4px 20px #00000012;
+    }
+    h1, h2 { text-align: center; }
+    h1 { color: #65452f; }
+    .intro { text-align: center; line-height: 1.6; }
+    input[type="email"], input[type="password"] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 13px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 7px;
+      font-size: 16px;
+    }
+    button {
+      padding: 12px 18px;
+      margin: 6px 4px 6px 0;
+      border: 0;
+      border-radius: 7px;
+      background: #65452f;
+      color: white;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    .author {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      margin: 10px 0;
+      border: 1px solid #e4ded5;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .author input { width: 18px; height: 18px; }
+    .message {
+      margin-top: 18px;
+      padding: 13px;
+      border-radius: 7px;
+      background: #f1eee8;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+    .hidden { display: none; }
+    .small { color: #666; font-size: 13px; line-height: 1.5; }
+    footer {
+      margin-top: 25px;
+      text-align: center;
+      color: #777;
+      font-size: 13px;
+    }
+  </style>
 </head>
 <body>
-<header><h1>End of Year Awards</h1><p>Shepherds Bush Book Club</p></header>
-<main>
-<section class="intro"><h2>Meet Our Seven Nominated Authors</h2><p>Celebrate the authors nominated for this year's awards. Select the author you would like to support.</p></section>
-<section class="voting-card">
-<h2>Cast Your Vote</h2><p>Please select one nominated author.</p>
-<form id="voteForm">
-<label class="nominee"><input type="radio" name="nominee" value="Mirella" required><span class="number">1</span><strong>Mirella</strong></label>
-<label class="nominee"><input type="radio" name="nominee" value="Bruce Craig"><span class="number">2</span><strong>Bruce Craig</strong></label>
-<label class="nominee"><input type="radio" name="nominee" value="Bruce Charsky"><span class="number">3</span><strong>Bruce Charsky</strong></label>
-<label class="nominee"><input type="radio" name="nominee" value="Liz"><span class="number">4</span><strong>Liz</strong></label>
-<label class="nominee"><input type="radio" name="nominee" value="Greg P. Smith"><span class="number">5</span><strong>Greg P. Smith</strong></label>
-<label class="nominee"><input type="radio" name="nominee" value="Sascha"><span class="number">6</span><strong>Sascha</strong></label>
-<label class="nominee"><input type="radio" name="nominee" value="Rory"><span class="number">7</span><strong>Rory</strong></label>
-<button class="vote-button" type="submit">Continue to Voting</button>
-</form>
-<p class="notice">Voting will require email verification. Each verified email address will be allowed one vote. The voting system is still being configured, so votes cannot be submitted yet.</p>
-</section>
-</main>
-<footer>© Shepherds Bush Book Club | End of Year Awards</footer>
-<script>
-document.getElementById("voteForm").addEventListener("submit",function(event){event.preventDefault();alert("Thank you for your interest! Email verification and voting will be activated soon.");});
-</script>
+  <main class="container">
+    <h1>Shepherds Bush Book Club</h1>
+    <h2>End of Year Awards</h2>
+
+    <p class="intro">
+      Celebrate our nominated authors by casting your vote.
+      Register and confirm your email address before voting.
+      Each verified account can cast one vote.
+    </p>
+
+    <section id="accountSection">
+      <h2>Voter Registration</h2>
+      <input id="email" type="email" placeholder="Your email address">
+      <input id="password" type="password" placeholder="Password (at least 6 characters)">
+      <button id="signupButton">Register</button>
+      <button id="loginButton">Sign In</button>
+      <p class="small">
+        New voters should register and click the confirmation link sent by email.
+        Returning voters can sign in with their registered email and password.
+      </p>
+    </section>
+
+    <section id="votingSection" class="hidden">
+      <h2>Choose Your Author</h2>
+      <p class="small">
+        Select one author. Once submitted, your vote cannot be changed.
+      </p>
+      <div id="nominees"></div>
+      <button id="voteButton">Submit My Vote</button>
+      <button id="signoutButton">Sign Out</button>
+    </section>
+
+    <div id="message" class="message" role="status" aria-live="polite">
+      Please register or sign in to continue.
+    </div>
+
+    <footer>
+      Shepherds Bush Book Club<br>
+      Books Change Lives. Conversations Connect Us.
+    </footer>
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://glgfsyewvdjrkejobwgu.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ITOCstgApQ6RcVojnrd3yQ_cSqRDizI";
+
+    const client = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_PUBLISHABLE_KEY
+    );
+
+    const authors = [
+      { id: "mirella", name: "Mirella" },
+      { id: "bruce-craig", name: "Bruce Craig" },
+      { id: "bruce-charsky", name: "Bruce Charsky" },
+      { id: "liz", name: "Liz" },
+      { id: "greg-p-smith", name: "Greg P. Smith" },
+      { id: "sascha", name: "Sascha" },
+      { id: "rory", name: "Rory" }
+    ];
+
+    const message = document.getElementById("message");
+    const accountSection = document.getElementById("accountSection");
+    const votingSection = document.getElementById("votingSection");
+    const nominees = document.getElementById("nominees");
+
+    function showMessage(text) {
+      message.textContent = text;
+    }
+
+    function renderNominees() {
+      nominees.replaceChildren();
+
+      authors.forEach(author => {
+        const label = document.createElement("label");
+        label.className = "author";
+
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "nominee";
+        radio.value = author.id;
+
+        const name = document.createElement("span");
+        name.textContent = author.name;
+
+        label.append(radio, name);
+        nominees.appendChild(label);
+      });
+    }
+
+    async function refreshSession() {
+      const { data, error } = await client.auth.getSession();
+
+      if (error) {
+        showMessage(error.message);
+        return;
+      }
+
+      if (data.session) {
+        accountSection.classList.add("hidden");
+        votingSection.classList.remove("hidden");
+        showMessage("Signed in as " + data.session.user.email + ". Please choose your author.");
+      } else {
+        accountSection.classList.remove("hidden");
+        votingSection.classList.add("hidden");
+      }
+    }
+
+    document.getElementById("signupButton").addEventListener("click", async () => {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      if (!email || password.length < 6) {
+        showMessage("Please enter a valid email address and a password of at least 6 characters.");
+        return;
+      }
+
+      showMessage("Registering your account...");
+
+      const { data, error } = await client.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: window.location.origin + window.location.pathname
+        }
+      });
+
+      if (error) {
+        showMessage(error.message);
+        return;
+      }
+
+      if (data.session) {
+        await refreshSession();
+        showMessage("Your account is ready. You can now vote.");
+      } else {
+        showMessage("Registration received. Please open the confirmation email and click its link. Then return here and sign in.");
+      }
+    });
+
+    document.getElementById("loginButton").addEventListener("click", async () => {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      if (!email || !password) {
+        showMessage("Please enter your email address and password.");
+        return;
+      }
+
+      showMessage("Signing you in...");
+
+      const { error } = await client.auth.signInWithPassword({ email, password });
+
+      if (error) {
+        showMessage(error.message);
+        return;
+      }
+
+      await refreshSession();
+    });
+
+    document.getElementById("voteButton").addEventListener("click", async () => {
+      const selected = document.querySelector('input[name="nominee"]:checked');
+
+      if (!selected) {
+        showMessage("Please select an author before submitting your vote.");
+        return;
+      }
+
+      const button = document.getElementById("voteButton");
+      button.disabled = true;
+      showMessage("Submitting your vote...");
+
+      const { data, error } = await client.rpc("cast_vote", {
+        p_nominee_id: selected.value
+      });
+
+      button.disabled = false;
+
+      if (error) {
+        const errorText = error.message.toLowerCase();
+
+        if (errorText.includes("duplicate key") ||
+            errorText.includes("unique constraint")) {
+          showMessage("This account has already voted. Only one vote is allowed per account.");
+        } else {
+          showMessage("Your vote could not be submitted: " + error.message);
+        }
+        return;
+      }
+
+      showMessage(data || "Your vote has been recorded successfully.");
+
+      document.getElementById("voteButton").disabled = true;
+      document.querySelectorAll('input[name="nominee"]').forEach(input => {
+        input.disabled = true;
+      });
+    });
+
+    document.getElementById("signoutButton").addEventListener("click", async () => {
+      const { error } = await client.auth.signOut();
+
+      if (error) {
+        showMessage(error.message);
+        return;
+      }
+
+      document.getElementById("voteButton").disabled = false;
+      document.querySelectorAll('input[name="nominee"]').forEach(input => {
+        input.disabled = false;
+      });
+
+      await refreshSession();
+      showMessage("You have signed out.");
+    });
+
+    renderNominees();
+    refreshSession();
+
+    client.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "TOKEN_REFRESHED") {
+        refreshSession();
+      }
+    });
+  </script>
 </body>
 </html>
