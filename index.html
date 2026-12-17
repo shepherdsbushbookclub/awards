@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shepherds Bush Book Club | End of Year Awards</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f4f1e9;color:#202b3c}
+header{background:#14243d;color:white;text-align:center;padding:45px 20px}header h1{margin:0 0 12px;font-size:clamp(28px,5vw,42px)}header p{margin:0;color:#e8d6a5}
+main{max-width:760px;margin:35px auto;padding:0 18px}.intro,.voting-card{background:white;border-radius:14px;padding:25px;margin-bottom:22px;box-shadow:0 5px 20px rgba(0,0,0,.06)}.intro{text-align:center}.intro h2{margin-top:0}
+.nominee{display:flex;align-items:center;gap:16px;padding:16px;border:1px solid #e4e0d6;border-radius:10px;margin:12px 0;cursor:pointer}.nominee:hover{border-color:#b18a3b}.nominee input{width:19px;height:19px;accent-color:#a57c2b}
+.number{background:#14243d;color:#fff;border-radius:50%;width:36px;height:36px;display:grid;place-items:center;flex-shrink:0;font-weight:bold}.nominee strong{font-size:17px}
+.vote-button{width:100%;padding:16px;margin-top:15px;background:#a57c2b;border:0;border-radius:9px;color:white;font-size:17px;font-weight:bold;cursor:pointer}.vote-button:hover{background:#87631e}
+.notice{background:#fff6df;border-left:4px solid #b18a3b;padding:13px;line-height:1.5;font-size:14px}footer{text-align:center;padding:25px;color:#657080;font-size:13px}
+</style>
+</head>
+<body>
+<header><h1>End of Year Awards</h1><p>Shepherds Bush Book Club</p></header>
+<main>
+<section class="intro"><h2>Meet Our Seven Nominated Authors</h2><p>Celebrate the authors nominated for this year's awards. Select the author you would like to support.</p></section>
+<section class="voting-card">
+<h2>Cast Your Vote</h2><p>Please select one nominated author.</p>
+<form id="voteForm">
+<label class="nominee"><input type="radio" name="nominee" value="Mirella" required><span class="number">1</span><strong>Mirella</strong></label>
+<label class="nominee"><input type="radio" name="nominee" value="Bruce Craig"><span class="number">2</span><strong>Bruce Craig</strong></label>
+<label class="nominee"><input type="radio" name="nominee" value="Bruce Charsky"><span class="number">3</span><strong>Bruce Charsky</strong></label>
+<label class="nominee"><input type="radio" name="nominee" value="Liz"><span class="number">4</span><strong>Liz</strong></label>
+<label class="nominee"><input type="radio" name="nominee" value="Greg P. Smith"><span class="number">5</span><strong>Greg P. Smith</strong></label>
+<label class="nominee"><input type="radio" name="nominee" value="Sascha"><span class="number">6</span><strong>Sascha</strong></label>
+<label class="nominee"><input type="radio" name="nominee" value="Rory"><span class="number">7</span><strong>Rory</strong></label>
+<button class="vote-button" type="submit">Continue to Voting</button>
+</form>
+<p class="notice">Voting will require email verification. Each verified email address will be allowed one vote. The voting system is still being configured, so votes cannot be submitted yet.</p>
+</section>
+</main>
+<footer>© Shepherds Bush Book Club | End of Year Awards</footer>
+<script>
+document.getElementById("voteForm").addEventListener("submit",function(event){event.preventDefault();alert("Thank you for your interest! Email verification and voting will be activated soon.");});
+</script>
+</body>
+</html>
