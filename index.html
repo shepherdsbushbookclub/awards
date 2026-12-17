@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shepherds Bush Book Club | End of Year Awards</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <style>
     body {
       margin: 0;
@@ -14,6 +15,7 @@
       background: #f5f2ec;
       color: #29251f;
     }
+
     .container {
       max-width: 700px;
       margin: 35px auto;
@@ -22,9 +24,11 @@
       border-radius: 14px;
       box-shadow: 0 4px 20px #00000012;
     }
+
     h1, h2 { text-align: center; }
     h1 { color: #65452f; }
     .intro { text-align: center; line-height: 1.6; }
+
     input[type="email"], input[type="password"] {
       width: 100%;
       box-sizing: border-box;
@@ -34,6 +38,7 @@
       border-radius: 7px;
       font-size: 16px;
     }
+
     button {
       padding: 12px 18px;
       margin: 6px 4px 6px 0;
@@ -44,7 +49,12 @@
       font-size: 15px;
       cursor: pointer;
     }
-    button:disabled { opacity: .5; cursor: not-allowed; }
+
+    button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
     .author {
       display: flex;
       align-items: center;
@@ -55,7 +65,9 @@
       border-radius: 8px;
       cursor: pointer;
     }
+
     .author input { width: 18px; height: 18px; }
+
     .message {
       margin-top: 18px;
       padding: 13px;
@@ -64,8 +76,32 @@
       line-height: 1.5;
       overflow-wrap: anywhere;
     }
+
     .hidden { display: none; }
     .small { color: #666; font-size: 13px; line-height: 1.5; }
+
+    #organiserSection {
+      margin-top: 25px;
+      padding: 20px;
+      border: 1px solid #e4ded5;
+      border-radius: 10px;
+    }
+
+    #organiserSection table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+
+    #organiserSection td {
+      padding: 10px;
+      border-bottom: 1px solid #e4ded5;
+    }
+
+    #organiserSection td:last-child {
+      text-align: right;
+    }
+
     footer {
       margin-top: 25px;
       text-align: center;
@@ -74,8 +110,10 @@
     }
   </style>
 </head>
+
 <body>
   <main class="container">
+
     <h1>Shepherds Bush Book Club</h1>
     <h2>End of Year Awards</h2>
 
@@ -87,10 +125,13 @@
 
     <section id="accountSection">
       <h2>Voter Registration</h2>
+
       <input id="email" type="email" placeholder="Your email address">
       <input id="password" type="password" placeholder="Password (at least 6 characters)">
+
       <button id="signupButton">Register</button>
       <button id="loginButton">Sign In</button>
+
       <p class="small">
         New voters should register and click the confirmation link sent by email.
         Returning voters can sign in with their registered email and password.
@@ -99,12 +140,27 @@
 
     <section id="votingSection" class="hidden">
       <h2>Choose Your Author</h2>
+
       <p class="small">
         Select one author. Once submitted, your vote cannot be changed.
       </p>
+
       <div id="nominees"></div>
+
       <button id="voteButton">Submit My Vote</button>
       <button id="signoutButton">Sign Out</button>
+    </section>
+
+    <section id="organiserSection" class="hidden">
+      <h2>Organiser Dashboard</h2>
+      <p class="small">Private voting management</p>
+
+      <button id="loadResultsButton">View Voting Results</button>
+      <button id="closeVotingButton">Close Voting</button>
+      <button id="openVotingButton">Open Voting</button>
+
+      <p id="dashboardMessage" role="status" aria-live="polite"></p>
+      <div id="results"></div>
     </section>
 
     <div id="message" class="message" role="status" aria-live="polite">
@@ -115,10 +171,13 @@
       Shepherds Bush Book Club<br>
       Books Change Lives. Conversations Connect Us.
     </footer>
+
   </main>
 
   <script>
     const SUPABASE_URL = "https://glgfsyewvdjrkejobwgu.supabase.co";
+
+    // Keep your existing Supabase publishable key here.
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ITOCstgApQ6RcVojnrd3yQ_cSqRDizI";
 
     const client = window.supabase.createClient(
@@ -140,6 +199,12 @@
     const accountSection = document.getElementById("accountSection");
     const votingSection = document.getElementById("votingSection");
     const nominees = document.getElementById("nominees");
+
+    const dashboard = document.getElementById("organiserSection");
+    const dashboardMessage = document.getElementById("dashboardMessage");
+    const resultsBox = document.getElementById("results");
+
+    const voteButton = document.getElementById("voteButton");
 
     function showMessage(text) {
       message.textContent = text;
@@ -165,21 +230,75 @@
       });
     }
 
-    async function refreshSession() {
-      const { data, error } = await client.auth.getSession();
+    function resetVotingChoices() {
+      voteButton.disabled = false;
+
+      document.querySelectorAll('input[name="nominee"]').forEach(input => {
+        input.disabled = false;
+        input.checked = false;
+      });
+    }
+
+    function hideDashboard() {
+      dashboard.classList.add("hidden");
+      resultsBox.replaceChildren();
+      dashboardMessage.textContent = "";
+    }
+
+    async function checkOrganiserAccess() {
+      hideDashboard();
+
+      const { data, error } = await client.rpc("get_awards_results");
 
       if (error) {
-        showMessage(error.message);
         return;
       }
 
-      if (data.session) {
+      dashboard.classList.remove("hidden");
+      displayResults(data);
+    }
+
+    function displayResults(rows) {
+      resultsBox.replaceChildren();
+
+      const heading = document.createElement("h3");
+      heading.textContent = "Current Voting Results";
+      resultsBox.appendChild(heading);
+
+      const table = document.createElement("table");
+      const body = document.createElement("tbody");
+
+      rows.forEach((item, index) => {
+        const row = document.createElement("tr");
+        const name = document.createElement("td");
+        const count = document.createElement("td");
+
+        name.textContent = `${index + 1}. ${item.nominee_name}`;
+        count.textContent = `${item.vote_count} votes`;
+
+        row.append(name, count);
+        body.appendChild(row);
+      });
+
+      table.appendChild(body);
+      resultsBox.appendChild(table);
+    }
+
+    async function refreshSession(session) {
+      if (session) {
         accountSection.classList.add("hidden");
         votingSection.classList.remove("hidden");
-        showMessage("Signed in as " + data.session.user.email + ". Please choose your author.");
+
+        showMessage(
+          "Signed in as " + session.user.email +
+          ". Please choose your author."
+        );
+
+        await checkOrganiserAccess();
       } else {
         accountSection.classList.remove("hidden");
         votingSection.classList.add("hidden");
+        hideDashboard();
       }
     }
 
@@ -188,7 +307,9 @@
       const password = document.getElementById("password").value;
 
       if (!email || password.length < 6) {
-        showMessage("Please enter a valid email address and a password of at least 6 characters.");
+        showMessage(
+          "Please enter a valid email address and a password of at least 6 characters."
+        );
         return;
       }
 
@@ -208,10 +329,12 @@
       }
 
       if (data.session) {
-        await refreshSession();
+        await refreshSession(data.session);
         showMessage("Your account is ready. You can now vote.");
       } else {
-        showMessage("Registration received. Please open the confirmation email and click its link. Then return here and sign in.");
+        showMessage(
+          "Registration received. Please open the confirmation email and click its link. Then return here and sign in."
+        );
       }
     });
 
@@ -226,49 +349,58 @@
 
       showMessage("Signing you in...");
 
-      const { error } = await client.auth.signInWithPassword({ email, password });
+      const { data, error } = await client.auth.signInWithPassword({
+        email,
+        password
+      });
 
       if (error) {
         showMessage(error.message);
         return;
       }
 
-      await refreshSession();
+      await refreshSession(data.session);
     });
 
-    document.getElementById("voteButton").addEventListener("click", async () => {
-      const selected = document.querySelector('input[name="nominee"]:checked');
+    voteButton.addEventListener("click", async () => {
+      const selected = document.querySelector(
+        'input[name="nominee"]:checked'
+      );
 
       if (!selected) {
         showMessage("Please select an author before submitting your vote.");
         return;
       }
 
-      const button = document.getElementById("voteButton");
-      button.disabled = true;
+      voteButton.disabled = true;
       showMessage("Submitting your vote...");
 
       const { data, error } = await client.rpc("cast_vote", {
         p_nominee_id: selected.value
       });
 
-      button.disabled = false;
-
       if (error) {
+        voteButton.disabled = false;
+
         const errorText = error.message.toLowerCase();
 
-        if (errorText.includes("duplicate key") ||
-            errorText.includes("unique constraint")) {
-          showMessage("This account has already voted. Only one vote is allowed per account.");
+        if (
+          errorText.includes("already voted") ||
+          errorText.includes("duplicate key") ||
+          errorText.includes("unique constraint")
+        ) {
+          showMessage(
+            "This account has already voted. Only one vote is allowed per account."
+          );
         } else {
           showMessage("Your vote could not be submitted: " + error.message);
         }
+
         return;
       }
 
       showMessage(data || "Your vote has been recorded successfully.");
 
-      document.getElementById("voteButton").disabled = true;
       document.querySelectorAll('input[name="nominee"]').forEach(input => {
         input.disabled = true;
       });
@@ -282,21 +414,65 @@
         return;
       }
 
-      document.getElementById("voteButton").disabled = false;
-      document.querySelectorAll('input[name="nominee"]').forEach(input => {
-        input.disabled = false;
-      });
-
-      await refreshSession();
+      resetVotingChoices();
+      await refreshSession(null);
       showMessage("You have signed out.");
     });
 
-    renderNominees();
-    refreshSession();
+    document.getElementById("loadResultsButton").addEventListener("click", async () => {
+      dashboardMessage.textContent = "Loading results...";
 
-    client.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "TOKEN_REFRESHED") {
-        refreshSession();
+      const { data, error } = await client.rpc("get_awards_results");
+
+      if (error) {
+        dashboardMessage.textContent = error.message;
+        hideDashboard();
+        return;
+      }
+
+      displayResults(data);
+      dashboardMessage.textContent = "Results updated.";
+    });
+
+    document.getElementById("closeVotingButton").addEventListener("click", async () => {
+      dashboardMessage.textContent = "Closing voting...";
+
+      const { data, error } = await client.rpc("set_awards_voting", {
+        p_open: false
+      });
+
+      dashboardMessage.textContent = error ? error.message : data;
+    });
+
+    document.getElementById("openVotingButton").addEventListener("click", async () => {
+      dashboardMessage.textContent = "Opening voting...";
+
+      const { data, error } = await client.rpc("set_awards_voting", {
+        p_open: true
+      });
+
+      dashboardMessage.textContent = error ? error.message : data;
+    });
+
+    renderNominees();
+
+    client.auth.getSession().then(({ data, error }) => {
+      if (error) {
+        showMessage(error.message);
+        return;
+      }
+
+      refreshSession(data.session);
+    });
+
+    client.auth.onAuthStateChange((event, session) => {
+      if (
+        event === "SIGNED_IN" ||
+        event === "SIGNED_OUT" ||
+        event === "TOKEN_REFRESHED" ||
+        event === "INITIAL_SESSION"
+      ) {
+        setTimeout(() => refreshSession(session), 0);
       }
     });
   </script>
